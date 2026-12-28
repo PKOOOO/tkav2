@@ -20,3 +20,27 @@
     letter-spacing: inherit;
     text-align: inherit;
 }
+
+.hatLayer {
+    position: absolute;
+    inset: 0;
+    display: block;
+    color: transparent;
+}
+
+.hatLetter {
+    position: relative;
+    display: inline-block;
+}
+
+/* In em, so the hat scales with the heading. Mirrored: as drawn, the pompom
+ * hangs to the left, where it would cover the "in" before the letter. */
+.hat {
+    position: absolute;
+    left: 0.12em;
+    top: -0.07em;
+    width: 0.78em;
+    max-width: none;
+    height: auto;
+    transform: rotate(14deg) scaleX(-1);
+}

@@ -12,15 +12,23 @@ than copied. Both the mask/photo pairing and the viewBox-as-crop inversion are
 subtle enough that a second copy would drift; see that file's docstring for why
 the viewBox is the crop and not the alpha bounding box.
 
-`de.svg` is the only one left to convert. Its siblings `perez.svg` and
+`de.svg` is the only figure left to convert. Its siblings `perez.svg` and
 `peter.svg` were already turned into public/decor/perez.webp and
 public/decor/peter.webp by hand, and app/globals.css only names them now in
 comments -- do not re-add them here expecting a change.
 
-    python3 scripts/extract-decor-cutouts.py
+`hat.svg` (the Santa hat on the "g" of the home hero's "Empowering") is placed
+by a rotated matrix, which crop_to_view_box rejects. The rotation is dropped
+rather than reproduced -- components/HomeHeroSquigglyText.module.css sets the
+tilt that suits the letter -- so it is trimmed to its alpha instead, and sized
+for a slot that is only ever about 100px wide.
+
+    python3 scripts/extract-decor-cutouts.py         # everything
+    python3 scripts/extract-decor-cutouts.py hat     # selected sources
 """
 
 import importlib.util
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -34,7 +42,10 @@ OUT = ROOT / "public" / "decor"
 MAX_SIDE = 1600
 QUALITY = 82
 
-SOURCES = {"de": "de"}  # source stem -> output stem
+SOURCES = {"de": "de", "hat": "hat"}  # source stem -> output stem
+
+# Trimmed to alpha instead of the viewBox, with their own longest side.
+TRIMMED = {"hat": 400}
 
 
 def _shared():
@@ -51,7 +62,14 @@ def main() -> None:
     et = _shared()
     OUT.mkdir(parents=True, exist_ok=True)
 
+    requested = set(sys.argv[1:]) or set(SOURCES)
+    unknown = requested - SOURCES.keys()
+    if unknown:
+        raise SystemExit(f"unknown decor source(s): {', '.join(sorted(unknown))}")
+
     for stem, out_stem in SOURCES.items():
+        if stem not in requested:
+            continue
         svg = BRAND / f"{stem}.svg"
         if not svg.exists():
             raise SystemExit(
@@ -62,9 +80,13 @@ def main() -> None:
 
         raw = svg.read_bytes()
         image = et.composite(raw, svg.name)
-        image = et.crop_to_view_box(image, et.strip_payloads(raw), svg.name)
+        if stem in TRIMMED:
+            image = image.crop(image.getchannel("A").getbbox())
+        else:
+            image = et.crop_to_view_box(image, et.strip_payloads(raw), svg.name)
         cropped = image.size
-        image.thumbnail((MAX_SIDE, MAX_SIDE), et.Image.LANCZOS)
+        side = TRIMMED.get(stem, MAX_SIDE)
+        image.thumbnail((side, side), et.Image.LANCZOS)
 
         target = OUT / f"{out_stem}.webp"
         image.save(target, "WEBP", quality=QUALITY, method=6)

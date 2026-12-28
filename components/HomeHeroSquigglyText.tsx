@@ -66,9 +66,24 @@ export default function HomeHeroSquigglyText() {
     }, [])
 
     return placements.map(({ host, word }) => createPortal(
-        <SquigglyText className={styles.effect} style={reducedMotion ? { filter: 'none' } : undefined}>
-            {word}
-        </SquigglyText>,
+        <>
+            <SquigglyText className={styles.effect} style={reducedMotion ? { filter: 'none' } : undefined}>
+                {word}
+            </SquigglyText>
+            {word === 'Empowering' && (
+                // An invisible copy of the word, so the hat is anchored to the
+                // real "g" at every breakpoint. It sits outside SquigglyText
+                // because the filter clips whatever overhangs the text box.
+                <span className={styles.hatLayer}>
+                    {word.slice(0, -1)}
+                    <span className={styles.hatLetter}>
+                        {word.slice(-1)}
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img className={styles.hat} src='/decor/hat.webp' alt='' />
+                    </span>
+                </span>
+            )}
+        </>,
         host,
         word,
     ))

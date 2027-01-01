@@ -45,40 +45,27 @@
     transform: rotate(14deg) scaleX(-1);
 }
 
-/* The small "2027" hanging from "Empowering", in the gap left of the buttons.
- * The heading and the buttons are both centred, so an offset from the word
- * holds across each range below. A height short of the artwork's own trims the
- * strings, never the numbers. */
+/* The small "2027" in the gap left of the buttons. The heading and the buttons
+ * are both centred, so an offset from the word holds across each range below.
+ * Phones show the numbers alone, without their strings. */
 .newYear {
+    --w: 66px;
     position: absolute;
-    top: 80%;
-    left: -14px; /* puts the first string under the stem of the "E" */
-    width: 66px;
-    height: 201px;
-    background: url('/decor/2027.webp') bottom / 100% auto no-repeat;
+    top: 103px;
+    left: -14px;
+    width: var(--w);
+    aspect-ratio: 355 / 640;
+    background: url('/decor/2027-numbers.webp') center / contain no-repeat;
 }
 
 /* Upright phones: as large as the space between the screen edge and the buttons
- * allows, which grows with the screen. That puts the left strings clear of the
- * "E", so all four run up to the nav bar, 67px above the word. */
+ * allows, which grows with the screen. */
 @media (max-width: 440px) {
     .newYear {
         --w: calc(28.6vw - 35px);
-        top: -67px;
+        top: auto;
+        bottom: -211px;
         left: calc(46px - var(--w));
-        width: var(--w);
-        height: 328px;
-    }
-
-    /* The artwork's own strings are too short to reach, so its top, which is
-     * only strings, is repeated above it, stretched. Exactly fills what the
-     * 393x1200 image leaves: an overlap shows as darker rope, a gap as a cut. */
-    .newYear::before {
-        content: '';
-        position: absolute;
-        inset: 0 0 auto;
-        height: calc(328px - var(--w) * 1200 / 393);
-        background: url('/decor/2027.webp') top / 100% 600px no-repeat;
     }
 }
 
@@ -89,15 +76,14 @@
     }
 }
 
-/* The two buttons sit side by side here and fill the gap below the word, so
- * hang from the nav bar (67px above it) in the space to its left. Chrome's
- * narrowest desktop window, 500px, lands in this range. */
+/* The two buttons sit side by side here and fill the gap below the word, so use
+ * the space to its left instead. Chrome's narrowest desktop window, 500px,
+ * lands in this range. */
 @media (min-width: 440.02px) and (max-width: 611.98px) {
     .newYear {
-        top: -67px;
+        --w: 60px;
+        top: 6px;
         left: -66px;
-        width: 60px;
-        height: 183px;
     }
 }
 
@@ -109,12 +95,17 @@
     }
 }
 
-/* Framer's Tablet layout. */
+/* Framer's Tablet layout has room for the strings, so there it hangs from the
+ * word. A height short of the artwork's own trims the strings, never the
+ * numbers. */
 @media (min-width: 768px) {
     .newYear {
+        --w: 100px;
+        top: 80%;
         left: -20px;
-        width: 100px;
         height: 245px;
+        aspect-ratio: auto;
+        background: url('/decor/2027.webp') bottom / 100% auto no-repeat;
     }
 }
 

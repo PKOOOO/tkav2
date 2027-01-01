@@ -69,7 +69,7 @@ export default function HomeHeroSquigglyText() {
         <>
             {word === 'Empowering' && (
                 // Tablet and phone only; HomeHeroNewYear covers desktop. First
-                // in the host, so the strings run behind the letters.
+                // in the host, so the tablet's strings start behind the letters.
                 <span className={styles.newYear} />
             )}
             <SquigglyText className={styles.effect} style={reducedMotion ? { filter: 'none' } : undefined}>

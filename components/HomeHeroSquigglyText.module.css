@@ -54,17 +54,38 @@
     top: 80%;
     left: -14px; /* puts the first string under the stem of the "E" */
     width: 66px;
-    max-width: none;
     height: 201px;
-    object-fit: cover;
-    object-position: bottom;
+    background: url('/decor/2027.webp') bottom / 100% auto no-repeat;
+}
+
+/* Upright phones: as large as the space between the screen edge and the buttons
+ * allows, which grows with the screen. That puts the left strings clear of the
+ * "E", so all four run up to the nav bar, 67px above the word. */
+@media (max-width: 440px) {
+    .newYear {
+        --w: calc(28.6vw - 35px);
+        top: -67px;
+        left: calc(46px - var(--w));
+        width: var(--w);
+        height: 328px;
+    }
+
+    /* The artwork's own strings are too short to reach, so its top, which is
+     * only strings, is repeated above it, stretched. Exactly fills what the
+     * 393x1200 image leaves: an overlap shows as darker rope, a gap as a cut. */
+    .newYear::before {
+        content: '';
+        position: absolute;
+        inset: 0 0 auto;
+        height: calc(328px - var(--w) * 1200 / 393);
+        background: url('/decor/2027.webp') top / 100% 600px no-repeat;
+    }
 }
 
 @media (max-width: 359.98px) {
     .newYear {
-        left: -11px;
-        width: 50px;
-        height: 152px;
+        --w: 54px;
+        left: -14px;
     }
 }
 

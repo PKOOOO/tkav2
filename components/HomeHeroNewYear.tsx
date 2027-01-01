@@ -5,7 +5,7 @@ export default function HomeHeroNewYear() {
     return (
         <div className={styles.layer}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className={styles.numbers} src='/decor/2027.webp' alt='2027' width={393} height={1200} loading='lazy' />
+            <img className={styles.numbers} src='/decor/2027.webp' alt='2027' width={1400} height={4277} loading='lazy' />
         </div>
     )
 }

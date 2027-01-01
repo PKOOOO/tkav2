@@ -54,7 +54,7 @@
     top: 103px;
     left: -14px;
     width: var(--w);
-    aspect-ratio: 355 / 640;
+    aspect-ratio: 1400 / 2525;
     background: url('/decor/2027-numbers.webp') center / contain no-repeat;
 }
 

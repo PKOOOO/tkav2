@@ -23,10 +23,6 @@ rather than reproduced -- components/HomeHeroSquigglyText.module.css sets the
 tilt that suits the letter -- so it is trimmed to its alpha instead, and sized
 for a slot that is only ever about 100px wide.
 
-`2027.svg` (the numbers hanging left of the home hero's heading, placed by
-components/HomeHeroNewYear.tsx) is trimmed to its alpha too: its viewBox is
-mostly empty margin, which would only have to be undone again in the CSS.
-
     python3 scripts/extract-decor-cutouts.py         # everything
     python3 scripts/extract-decor-cutouts.py hat     # selected sources
 """
@@ -46,10 +42,10 @@ OUT = ROOT / "public" / "decor"
 MAX_SIDE = 1600
 QUALITY = 82
 
-SOURCES = {"de": "de", "hat": "hat", "2027": "2027"}  # source stem -> output stem
+SOURCES = {"de": "de", "hat": "hat"}  # source stem -> output stem
 
 # Trimmed to alpha instead of the viewBox, with their own longest side.
-TRIMMED = {"hat": 400, "2027": 1200}
+TRIMMED = {"hat": 400}
 
 
 def _shared():

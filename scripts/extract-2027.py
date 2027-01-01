@@ -1,27 +1,34 @@
 #!/usr/bin/env python3
-"""Build public/decor/2027-numbers.webp: public/brand/2027.svg without its strings.
+"""Build both "2027" images in public/decor/ from public/brand/2027.svg.
 
-Phones show the numbers alone (components/HomeHeroSquigglyText.module.css);
-tablet and desktop use the hanging version that extract-decor-cutouts.py makes.
-Cropping cannot do it, because two of the strings run down the front of the
-numbers above the ones they hold. So the strings, knots and knot holes are
-painted out, and the stretches of outline they covered are redrawn.
+    2027.webp          hanging from its strings, for tablet and desktop
+    2027-numbers.webp  the numbers alone, for phones
+
+The drawing's numbers are white; both images fill them with the site's Brand
+Blue. Both keep the source's full 1400px width, on purpose: do not resize them.
+
+Cropping cannot make the second one, because two of the strings run down the
+front of the numbers above the ones they hold. So the strings, knots and knot
+holes are painted out, and the stretches of outline they covered are redrawn.
 
 Every coordinate below was read off this one drawing, in its embedded 1400px
 raster with the first TOP rows dropped. A new export needs new ones.
 
-    python3 scripts/extract-2027-numbers.py
+    python3 scripts/extract-2027.py
 """
 
 import importlib.util
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
+from PIL import Image, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
 TOP = 1680
-HEIGHT = 640  # ~3x the largest size a phone shows
-QUALITY = 86
+QUALITY = 95
+BRAND_BLUE = (28, 87, 150)  # "Brand Blue" in app/globals.css
+WHITE = (240, 245, 253)  # the numbers' face, as drawn
 
 # (x0, x1, y): a knot over the top outline, which passes y; hole included.
 KNOTS = [(290, 418, 77), (880, 1004, 567), (388, 518, 1262), (965, 1104, 1697)]
@@ -98,10 +105,44 @@ def bridge(a, x0, x1, y, inside, depth):
                 a[row, x] = base * (1 - ink) + np.array([0, 0, 0, 255.0]) * ink
 
 
+def string_mask(a):
+    """0..1 per pixel: 1 on the blue strings and knots, 0 on the numbers.
+
+    The face's shadows are bluish too, but never this dark.
+    """
+    blue = (a[..., 2] - a[..., 0] > 35) & (a[..., 0] < 122) & (a[..., 3] > 20)
+    mask = Image.fromarray((blue * 255).astype("uint8"))
+    # Close over the creases and highlights between the strands, ending slightly
+    # inside the rope: its rim was blended with white and would show as a halo.
+    mask = mask.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.MinFilter(11))
+    return np.asarray(mask.filter(ImageFilter.GaussianBlur(0.7))) / 255
+
+
+def paint(a, keep=None):
+    """Tint the white face Brand Blue. Black stays black, shadows stay shadows."""
+    out = a.copy()
+    tint = np.clip(a[..., :3] / np.array(WHITE), 0, 1).mean(axis=-1, keepdims=True)
+    out[..., :3] = tint * np.array(BRAND_BLUE)
+    if keep is not None:
+        out[..., :3] += (a[..., :3] - out[..., :3]) * keep[..., None]
+    return out
+
+
+def save(a, name):
+    image = Image.fromarray(a.round().clip(0, 255).astype("uint8"), "RGBA")
+    image = image.crop(image.getchannel("A").point(lambda v: 255 * (v > 8)).getbbox())
+    target = ROOT / "public" / "decor" / name
+    image.save(target, "WEBP", quality=QUALITY, method=4)
+    print(f"{name} {target.stat().st_size / 1024:.0f}KB {image.width}x{image.height}")
+
+
 def main() -> None:
-    et = load()
     svg = ROOT / "public" / "brand" / "2027.svg"
-    a = np.asarray(et.composite(svg.read_bytes(), svg.name)).astype(float)[TOP:].copy()
+    full = np.asarray(load().composite(svg.read_bytes(), svg.name)).astype(float)
+    pool = ThreadPoolExecutor()
+    hanging = pool.submit(lambda: save(paint(full, keep=string_mask(full)), "2027.webp"))
+
+    a = full[TOP:].copy()
 
     for x0, x1, y0, y1 in OVER_NOTHING:
         a[y0 : y1 + 1, x0 : x1 + 1] = 0
@@ -121,12 +162,8 @@ def main() -> None:
     for x0, x1, y in KNOTS:
         bridge(a, x0, x1, y, 1, KNOT_DEPTH)
 
-    image = et.Image.fromarray(a.round().clip(0, 255).astype("uint8"), "RGBA")
-    image = image.crop(image.getchannel("A").point(lambda v: 255 * (v > 8)).getbbox())
-    image.thumbnail((HEIGHT, HEIGHT), et.Image.LANCZOS)
-    target = ROOT / "public" / "decor" / "2027-numbers.webp"
-    image.save(target, "WEBP", quality=QUALITY, method=6)
-    print(f"{target.name} {target.stat().st_size / 1024:.0f}KB {image.width}x{image.height}")
+    save(paint(a), "2027-numbers.webp")
+    hanging.result()
 
 
 if __name__ == "__main__":

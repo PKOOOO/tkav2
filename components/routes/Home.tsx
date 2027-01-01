@@ -4,6 +4,7 @@ import { RESPONSIVE } from '@/components/breakpoints'
 import HomeScratchProgramArt from '@/components/HomeScratchProgramArt'
 import HomeProgramCards from '@/components/HomeProgramCards'
 import HomeHeroSquigglyText from '@/components/HomeHeroSquigglyText'
+import HomeHeroNewYear from '@/components/HomeHeroNewYear'
 import HomeImpactStats from '@/components/HomeImpactStats'
 import HomeMentors from '@/components/HomeMentors'
 
@@ -16,6 +17,7 @@ export default function Home() {
             <HomeMain.Responsive variants={RESPONSIVE} />
             <HomeProgramCards />
             <HomeHeroSquigglyText />
+            <HomeHeroNewYear />
             <HomeScratchProgramArt />
             <HomeImpactStats />
             <HomeMentors />

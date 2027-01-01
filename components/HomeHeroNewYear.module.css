@@ -1,0 +1,38 @@
+/* A zero-height strip across the top of the page, so the numbers hang from the
+ * very top without moving anything in the Framer layout. */
+.layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 0;
+    pointer-events: none;
+    z-index: 20;
+}
+
+/* Centred in the gap between the logo and the heading. Both sit at a fixed
+ * distance from the middle of the page, hence the offset from 50%. */
+.numbers {
+    position: absolute;
+    top: 0;
+    left: calc(50% - 496px);
+    width: 180px;
+    max-width: none;
+    height: auto;
+}
+
+/* Wide enough for the strings to clear the logo, so let them pass in front of
+ * the sticky nav (z-index 1000) and reach the top edge. Narrower, they stay
+ * behind it, where the logo would otherwise collide with them. */
+@media (min-width: 1440px) {
+    .layer {
+        z-index: 1001;
+    }
+}
+
+/* Framer's Tablet and Phone layouts leave no gap beside the heading. There a
+ * smaller copy hangs from the heading instead: HomeHeroSquigglyText. */
+@media (max-width: 1199.98px) {
+    .layer {
+        display: none;
+    }
+}

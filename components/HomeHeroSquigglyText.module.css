@@ -44,3 +44,62 @@
     height: auto;
     transform: rotate(14deg) scaleX(-1);
 }
+
+/* The small "2027" hanging from "Empowering", in the gap left of the buttons.
+ * The heading and the buttons are both centred, so an offset from the word
+ * holds across each range below. A height short of the artwork's own trims the
+ * strings, never the numbers. */
+.newYear {
+    position: absolute;
+    top: 80%;
+    left: -14px; /* puts the first string under the stem of the "E" */
+    width: 66px;
+    max-width: none;
+    height: 201px;
+    object-fit: cover;
+    object-position: bottom;
+}
+
+@media (max-width: 359.98px) {
+    .newYear {
+        left: -11px;
+        width: 50px;
+        height: 152px;
+    }
+}
+
+/* The two buttons sit side by side here and fill the gap below the word, so
+ * hang from the nav bar (67px above it) in the space to its left. Chrome's
+ * narrowest desktop window, 500px, lands in this range. */
+@media (min-width: 440.02px) and (max-width: 611.98px) {
+    .newYear {
+        top: -67px;
+        left: -66px;
+        width: 60px;
+        height: 183px;
+    }
+}
+
+/* The heading goes onto one line somewhere in here, depending on whether the
+ * scrollbar takes up width, and neither position suits both. */
+@media (min-width: 612px) and (max-width: 631.98px) {
+    .newYear {
+        display: none;
+    }
+}
+
+/* Framer's Tablet layout. */
+@media (min-width: 768px) {
+    .newYear {
+        left: -20px;
+        width: 100px;
+        height: 245px;
+    }
+}
+
+/* Desktop has its own, larger one: HomeHeroNewYear. */
+@media (min-width: 1200px) {
+    .newYear {
+        display: none;
+    }
+}

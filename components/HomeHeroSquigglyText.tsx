@@ -67,6 +67,12 @@ export default function HomeHeroSquigglyText() {
 
     return placements.map(({ host, word }) => createPortal(
         <>
+            {word === 'Empowering' && (
+                // Tablet and phone only; HomeHeroNewYear covers desktop. First
+                // in the host, so the strings start behind the letters.
+                // eslint-disable-next-line @next/next/no-img-element
+                <img className={styles.newYear} src='/decor/2027.webp' alt='' loading='lazy' />
+            )}
             <SquigglyText className={styles.effect} style={reducedMotion ? { filter: 'none' } : undefined}>
                 {word}
             </SquigglyText>
